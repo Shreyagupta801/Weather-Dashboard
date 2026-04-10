@@ -1,0 +1,44 @@
+const form = document.getElementById("weather-form");
+const cityInput =document.getElementById("city");
+const output =document.getElementById("output");
+
+const API_KEY = 'c9f98e8ec9c27d9a010749a41c46f2d3';
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const city = cityInput.value.trim();
+
+  if (!city) {
+    output.textContent = 'Please enter a city name.';
+    return;
+  }
+
+  output.textContent = 'Loading...';
+
+  try {
+    const res = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
+    );
+
+    if (!res.ok) {
+      throw new Error('City not found');
+    }
+
+    const data = await res.json();
+    
+    //console.log(data);
+
+    output.innerHTML = `
+      <h3>${data.name}, ${data.sys.country}</h3>
+      <p><strong>Temperature:</strong> ${data.main.temp} °C</p>
+      <p><strong>Condition:</strong> ${data.weather[0].main}</p>
+      <p><strong>Humidity:</strong> ${data.main.humidity}%</p>
+      <p><strong>Wind Speed:</strong> ${data.wind.speed} m/s</p>
+
+    `;
+
+  } catch (err) {
+    output.textContent = err.message;
+  }
+});
